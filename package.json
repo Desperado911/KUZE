@@ -1,0 +1,19 @@
+{
+  "name": "kuze-salon",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "KUZE — салон красоты и барбершоп в Алматы",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/dev.mjs",
+    "start": "node scripts/dev.mjs",
+    "check": "node scripts/check.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "gsap": "3.15.1"
+  }
+}

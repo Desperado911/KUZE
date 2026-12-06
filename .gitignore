@@ -1,0 +1,25 @@
+node_modules/
+.npm-cache/
+dist/
+.netlify/
+qa/
+*.log
+
+# Local source materials and generated archives stay on this computer.
+/new data/
+/услуги-прайс/
+/photo_*.jpg
+/design/
+/kuze-netlify.zip
+/site/assets/hero.png
+/site/assets/nails.png
+/site/assets/barber.png
+/site/assets/salon.png
+# Local credentials and editor settings.
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
