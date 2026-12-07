@@ -11,6 +11,98 @@ const categoryNav = $('#category-nav');
 const state = { data: null, config: {}, category: 'all', query: '', selected: null };
 let returnFocus = null;
 let toastTimer;
+const mobileCatalog = window.matchMedia('(max-width: 600px)');
+const mobileFlowId = `kuze-${Date.now()}`;
+const catalogScroll = new Map();
+let mobileRoute = null;
+
+function historyRoute() {
+  const route = history.state?.kuzeCatalog;
+  return route?.flow === mobileFlowId ? route : null;
+}
+
+function rememberCatalogScroll() {
+  if (mobileRoute && catalog.open) catalogScroll.set(`${mobileRoute.view}:${mobileRoute.category || ''}`, results.scrollTop);
+}
+
+function finishMobileFlow() {
+  mobileRoute = null;
+  for (const dialog of [catalog, booking]) if (dialog.open) dialog.close();
+  booking.classList.remove('from-mobile-catalog');
+  document.body.classList.remove('has-dialog');
+  returnFocus?.focus({ preventScroll: true });
+}
+
+function navigateMobile(route, replace = false) {
+  rememberCatalogScroll();
+  const current = historyRoute();
+  const next = { ...route, flow: mobileFlowId, depth: replace ? (current?.depth || 1) : (current?.depth || 0) + 1 };
+  history[replace ? 'replaceState' : 'pushState']({ ...history.state, kuzeCatalog: next }, '');
+  showMobileRoute(next);
+}
+
+async function showMobileRoute(route) {
+  mobileRoute = route;
+  if (route.view === 'booking') {
+    state.selected = route.service;
+    booking.classList.add('from-mobile-catalog');
+    $('#booking-back').hidden = false;
+    renderBooking();
+    openDialog(booking);
+    await ready;
+    if (mobileRoute === route && booking.open) renderBooking();
+    return;
+  }
+  state.category = route.category || 'all';
+  state.query = '';
+  searchInput.value = '';
+  searchInput.disabled = mobileCatalog.matches;
+  catalog.dataset.mobileView = route.view;
+  $('#catalog-title').textContent = mobileCatalog.matches && route.view === 'services' ? labels[route.category] : 'Услуги и цены';
+  $('#catalog-back').hidden = route.view !== 'services';
+  $('#catalog-guidance').textContent = route.view === 'services' ? 'Выберите процедуру для записи.' : 'Выберите направление.';
+  openDialog(catalog);
+  $('#catalog-title').focus({ preventScroll: true });
+  await ready;
+  if (mobileRoute !== route || !catalog.open || !state.data) return;
+  if (mobileCatalog.matches && route.view === 'categories') {
+    results.replaceChildren();
+    const list = node('div', 'catalog-direction-list');
+    for (const section of state.data.sections) {
+      const button = node('button', 'catalog-direction');
+      button.type = 'button';
+      button.append(node('span', '', labels[section.id] || section.title), node('small', '', `${section.services.length} ${countWord(section.services.length)}`));
+      button.addEventListener('click', () => navigateMobile({ view: 'services', category: section.id }));
+      list.append(button);
+    }
+    results.append(list);
+  } else {
+    renderCategories();
+    renderPrices();
+  }
+  results.scrollTop = catalogScroll.get(`${route.view}:${route.category || ''}`) || 0;
+}
+
+window.addEventListener('popstate', () => {
+  rememberCatalogScroll();
+  const route = historyRoute();
+  if (route) showMobileRoute(route);
+  else if (mobileRoute) finishMobileFlow();
+});
+
+$('#catalog-back').addEventListener('click', () => {
+  if (historyRoute()?.depth > 1) history.back();
+  else navigateMobile({ view: 'categories' }, true);
+});
+$('#booking-back').addEventListener('click', () => history.back());
+
+mobileCatalog.addEventListener('change', () => {
+  rememberCatalogScroll();
+  searchInput.disabled = mobileCatalog.matches;
+  if (mobileRoute) showMobileRoute(mobileRoute);
+  else if (catalog.open && mobileCatalog.matches) openCatalog(state.category);
+  else if (catalog.open) { renderCategories(); renderPrices(); }
+});
 
 const labels = {
   'haircuts': 'Стрижки', 'color': 'Окрашивание', 'styling-makeup': 'Причёски и макияж',
@@ -58,6 +150,12 @@ function openDialog(dialog) {
 }
 
 function closeDialog(dialog) {
+  const route = historyRoute();
+  if (route && (dialog === catalog || dialog === booking)) {
+    finishMobileFlow();
+    history.go(-route.depth);
+    return;
+  }
   dialog.close();
   document.body.classList.remove('has-dialog');
   returnFocus?.focus({ preventScroll: true });
@@ -113,13 +211,22 @@ function renderPrices() {
     group.setAttribute('aria-labelledby', title.id);
     group.append(title);
     for (const service of matches) {
-      const row = node('div', 'catalog-row');
+      const row = node(mobileCatalog.matches ? 'button' : 'div', 'catalog-row');
       const name = node('span', '', service.name);
       const amount = node('strong', '', price(service));
+      const chosen = { ...service, category: labels[section.id] || section.title };
+      if (mobileCatalog.matches) {
+        row.type = 'button';
+        row.setAttribute('aria-label', `${service.name}, ${price(service)}. Записаться`);
+        row.addEventListener('click', () => openBooking(chosen));
+        row.append(name, amount);
+        group.append(row);
+        continue;
+      }
       const button = node('button', 'row-book', 'Записаться');
       button.type = 'button';
       button.setAttribute('aria-label', `Записаться: ${service.name}`);
-      button.addEventListener('click', () => openBooking({ ...service, category: labels[section.id] || section.title }));
+      button.addEventListener('click', () => openBooking(chosen));
       row.append(name, amount, button);
       group.append(row);
     }
@@ -138,12 +245,19 @@ function renderPrices() {
 }
 
 async function openCatalog(category = 'all') {
+  if (mobileCatalog.matches) {
+    if (!historyRoute()) catalogScroll.clear();
+    navigateMobile(category === 'all' ? { view: 'categories' } : { view: 'services', category });
+    return;
+  }
+  searchInput.disabled = false;
+  $('#catalog-title').textContent = 'Услуги и цены';
   state.category = category;
   state.query = '';
   searchInput.value = '';
   openDialog(catalog);
   await ready;
-  if (state.data) {
+  if (state.data && catalog.open && !mobileCatalog.matches) {
     renderCategories(); renderPrices(); results.scrollTop = 0;
     const active = $(`[data-filter="${category}"]`, categoryNav);
     active?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -204,6 +318,12 @@ function renderBooking() {
 }
 
 async function openBooking(service = null) {
+  if (mobileCatalog.matches && catalog.open && historyRoute()) {
+    navigateMobile({ view: 'booking', category: state.category, service });
+    return;
+  }
+  booking.classList.remove('from-mobile-catalog');
+  $('#booking-back').hidden = true;
   state.selected = service;
   renderBooking();
   openDialog(booking);

@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="/assets/fonts/fonts.css">
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/first-screen.css">
+  <link rel="stylesheet" href="/mobile-catalog.css">
   <script type="module" src="/app.js"></script>
   <script type="module" src="/motion.js"></script>
 </head>
@@ -120,13 +121,13 @@
   <div class="mobile-booking"><span>Время для себя</span><button class="button button-small" data-book>Записаться</button></div>
 
   <dialog class="catalog-dialog" id="catalog-dialog" aria-labelledby="catalog-title">
-    <div class="dialog-heading"><div><p class="eyebrow">KUZE · Алматы</p><h2 id="catalog-title">Услуги и цены</h2></div><button class="close-button" data-close aria-label="Закрыть прайс"><span aria-hidden="true">×</span></button></div>
+    <div class="dialog-heading"><button class="catalog-back" id="catalog-back" hidden>Все направления</button><div><p class="eyebrow">KUZE · Алматы</p><h2 id="catalog-title" tabindex="-1">Услуги и цены</h2><p id="catalog-guidance" class="catalog-guidance"></p></div><button class="close-button" data-close aria-label="Закрыть прайс"><span aria-hidden="true">×</span></button></div>
     <div class="catalog-toolbar"><label class="search-field"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="price-search" type="search" placeholder="Найти услугу" aria-label="Найти услугу в прайсе" autocomplete="off"></label><span class="catalog-count" id="catalog-count" role="status" aria-live="polite"></span></div>
     <div class="catalog-layout"><nav class="category-nav" id="category-nav" aria-label="Категории прайса"></nav><div class="catalog-results" id="catalog-results"><p>Загружаем услуги…</p></div></div>
     <div class="catalog-footer"><span>Цены указаны в тенге. Точную стоимость уточняйте при записи.</span><a href="/price-list.html" target="_blank" rel="noopener">Версия для печати</a></div>
   </dialog>
 
-  <dialog class="booking-dialog" id="booking-dialog" aria-labelledby="booking-title"><div class="dialog-heading"><div><p class="eyebrow">KUZE · Алматы</p><h2 id="booking-title">Запись в KUZE</h2></div><button class="close-button" data-close aria-label="Закрыть запись"><span aria-hidden="true">×</span></button></div><div class="booking-layout"><div class="booking-visual" aria-hidden="true"><img src="/assets/lounge.jpg" width="1280" height="960" alt=""><span>Для себя.<br><em>С любовью.</em></span></div><div class="booking-body"><p class="booking-lead">Выберите, как вам удобнее.</p><div class="chosen-service" id="chosen-service" hidden></div><div class="booking-channels" id="booking-channels"></div><p class="booking-message" id="booking-message"></p><button class="text-link" id="booking-catalog">Посмотреть услуги и цены</button></div></div></dialog>
+  <dialog class="booking-dialog" id="booking-dialog" aria-labelledby="booking-title"><div class="dialog-heading"><button class="catalog-back" id="booking-back" hidden>Назад к процедурам</button><div><p class="eyebrow">KUZE · Алматы</p><h2 id="booking-title">Запись в KUZE</h2></div><button class="close-button" data-close aria-label="Закрыть запись"><span aria-hidden="true">×</span></button></div><div class="booking-layout"><div class="booking-visual" aria-hidden="true"><img src="/assets/lounge.jpg" width="1280" height="960" alt=""><span>Для себя.<br><em>С любовью.</em></span></div><div class="booking-body"><p class="booking-lead">Выберите, как вам удобнее.</p><div class="chosen-service" id="chosen-service" hidden></div><div class="booking-channels" id="booking-channels"></div><p class="booking-message" id="booking-message"></p><button class="text-link" id="booking-catalog">Посмотреть услуги и цены</button></div></div></dialog>
 
   <dialog class="photo-dialog" id="photo-dialog" aria-labelledby="photo-caption"><div class="photo-dialog-top"><span>KUZE · Пространство</span><button class="close-button" data-close aria-label="Закрыть фотографию"><span aria-hidden="true">×</span></button></div><figure><img id="photo-full" alt=""><figcaption id="photo-caption"></figcaption></figure><div class="photo-dialog-bottom"><button id="photo-prev" aria-label="Предыдущая фотография">Назад</button><span id="photo-position" aria-live="polite"></span><button id="photo-next" aria-label="Следующая фотография">Далее</button></div></dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
